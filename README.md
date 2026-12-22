@@ -19,9 +19,9 @@ You need your own copy of the game (*Deja Vu (USA)* for the NES). Nothing from t
 | ![Inside Joe's Bar](docs/screenshots/bar.jpg) | ![An apartment uptown](docs/screenshots/apartment.jpg) |
 | ![Pete's All Nite Gunpalace](docs/screenshots/gunshop.jpg) | ![The street outside Joe's Bar](docs/screenshots/street.jpg) |
 
-> **Work in progress.** The new interface works, and the first rooms are painted. The rest of the
-> paintings are being made now. Until a room has its painting, it shows the original
-> NES picture, large, in the same layout.
+> **Complete and ready to play: [download the latest release](https://github.com/rages4calm/deja-vu-reimagined/releases/latest).**
+> Every room in the game is painted, with its doors and the things you can take. The title, the save
+> menus and the slot machine's close-up keep their original NES look, as do a few small animated sprites.
 
 ## Want the faithful version?
 

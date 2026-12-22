@@ -21,7 +21,7 @@ __pycache__/
 # Pictures exported from your ROM (remaster/ --export-scenes): game data
 art/reference/
 
-# The remastered paintings and interface pieces: hundreds of MB, still being made, and offered as a
+# The remastered paintings and interface pieces: hundreds of MB, offered with each release as a
 # separate download rather than kept in git..
 art/hd/
 art/ui/
