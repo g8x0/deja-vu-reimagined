@@ -117,9 +117,11 @@ set(DV_BUILD_ROM ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/build_rom.py
     --rom "${DV_ROM}" --out ${CMAKE_BINARY_DIR}/rom/dejavu.nes)
 if(EXISTS "${DV_ROM}")
   # The game's data next to the program, so that it runs from anywhere (src/assets.h). A wrong ROM there
-  # shouldn't stop the build; the game and the test rom_hash say so when they run.
+  # shouldn't stop the build; the game and the test rom_hash say so when they run. So Python runs it, and
+  # doesn't pass its failure on. VERBATIM, for the brackets in the ROM's name.
   add_custom_command(TARGET dejavu POST_BUILD
-                     COMMAND dejavu --extract-assets "${DV_ROM}" || (exit 0))
+                     COMMAND ${Python3_EXECUTABLE} -c "import subprocess, sys; subprocess.run(sys.argv[1:])"
+                             $<TARGET_FILE:dejavu> --extract-assets "${DV_ROM}" VERBATIM)
   add_test(NAME rom_hash COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check_rom.py "${DV_ROM}")
   add_test(NAME assets COMMAND test_assets ${CMAKE_BINARY_DIR} "${DV_ROM}")
   # Saving and loading in real play, which the TAS movies never do.
