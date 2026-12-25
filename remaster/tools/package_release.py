@@ -3,14 +3,17 @@
 
 usage: python remaster/tools/package_release.py VERSION
 
-Build first (cd remaster && cargo build --release). The folder holds the program, dejavu.ini (the mouse
-and 16:9 on), the player's README (remaster/release/README.txt), the licences, recomplauncher.json at the
+It builds the program itself, with this PC's folders (and so the user's name) kept out of it, and stops if
+any are left. The folder holds the program, dejavu.ini (the mouse and 16:9 on), the player's README (remaster/release/README.txt), the licences, recomplauncher.json at the
 top (RecompLauncher reads it from there: how to start the game with the player's ROM, where the saves
 are) and art/ (the paintings and layers from art/hd, without the fit_*.png checks, and art/ui).
 DejaVu-Reimagined-VERSION-Windows.zip is all of it; ...-program-only.zip leaves out art/, for updating
 an install that has it. No game data goes in: the program asks for the player's own ROM.
 """
+import os
+import re
 import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -18,13 +21,35 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 
 
+def build():
+    """cargo build --release with the build folders' paths replaced. RUSTFLAGS takes the place of the flags in
+    remaster/.cargo/config.toml, so the static C runtime is asked for here too."""
+    home = Path.home()
+    cargo = Path(os.environ.get("CARGO_HOME", home / ".cargo"))
+    flags = ["-Ctarget-feature=+crt-static", f"--remap-path-prefix={home}=home", f"--remap-path-prefix={cargo}=cargo",
+             f"--remap-path-prefix={REPO}=deja-vu", "-Clink-arg=/PDBALTPATH:%_PDB%"]
+    # The C++ libraries (glslang) put their files' paths in assert messages: cl reads more options from CL.
+    # Cargo doesn't see that it changed, so the library is built again.
+    env = dict(os.environ, CARGO_ENCODED_RUSTFLAGS="\x1f".join(flags), CL=f"/d1trimfile:{cargo}\\")
+    subprocess.run(["cargo", "clean", "--release", "-p", "glslang-sys"], cwd=REPO / "remaster", env=env, check=True)
+    subprocess.run(["cargo", "build", "--release"], cwd=REPO / "remaster", env=env, check=True)
+
+
+def check_private(exe):
+    data, user = exe.read_bytes(), Path.home().name
+    for text in (data, data.replace(b"\0", b"")):  # as it is, and UTF-16 as plain text
+        found = re.search(rb"[Uu]sers[\\/]+" + re.escape(user.encode()) + rb"[\x20-\x7e]*", text)
+        if found:
+            sys.exit(f"package_release: the program holds a path from this PC: {found[0][:120]!r}")
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__.splitlines()[2])
     version = sys.argv[1]
     exe = REPO / "remaster" / "target" / "release" / "dejavu-remaster.exe"
-    if not exe.is_file():
-        sys.exit("package_release: build first: cd remaster && cargo build --release")
+    build()
+    check_private(exe)
     name = f"DejaVu-Reimagined-{version}"
     out = REPO / "dist" / name
     if out.exists():
