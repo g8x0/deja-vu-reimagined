@@ -39,6 +39,12 @@ fn main() {
     if !cfg!(windows) {
         println!("cargo:rustc-link-lib=m");
     }
+    if std::env::var("TARGET").unwrap().contains("windows-msvc") {
+        let manifest = root.join("remaster/dejavu.manifest");
+        println!("cargo:rerun-if-changed={}", manifest.display());
+        println!("cargo:rustc-link-arg-bins=/MANIFEST:EMBED");
+        println!("cargo:rustc-link-arg-bins=/MANIFESTINPUT:{}", manifest.display());
+    }
 }
 
 // The game's C uses GNU attributes and asm (src/coro.c's context switch), which MSVC's cl doesn't
